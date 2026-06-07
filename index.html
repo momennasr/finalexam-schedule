@@ -37,6 +37,7 @@
         th, td {
             padding: 15px;
             border-bottom: 1px solid #ddd;
+            transition: all 0.3s ease;
         }
         th {
             background-color: #34495e;
@@ -45,6 +46,15 @@
         }
         tr:hover {
             background-color: #f9f9f9;
+        }
+        /* الستايل الخاص بالصف المنتهي */
+        tr.passed-row {
+            background-color: #555555 !important; /* رمادي غامق */
+            color: #b3b3b3 !important; /* لون نص فاتح متناسق مع الغامق */
+            text-decoration: line-through; /* خط بالعرض */
+        }
+        tr.passed-row .subject-tag, tr.passed-row .finished {
+            color: #b3b3b3 !important;
         }
         .countdown {
             font-family: monospace;
@@ -68,7 +78,7 @@
 </head>
 <body>
 
-    <h1>⏱️ العداد التنازلي لامتحانات الثانوية العامة 2026</h1>
+    <h1>⏱️ العداد التنازلي الحي لامتحانات الثانوية العامة 2026</h1>
 
     <div class="container">
         <table>
@@ -85,7 +95,7 @@
     </div>
 
     <script>
-        // بيانات الامتحانات المعدة مسبقاً (سنة 2026) الساعة 9 صباحاً
+        // بيانات الامتحانات (سنة 2026) تبدأ الساعة 9 صباحاً
         const exams = [
             { id: 1, name: "التربية الدينية والوطنية", branch: "العامة", date: "2026-06-21T09:00:00" },
             { id: 2, name: "اللغة الأجنبية الثانية", branch: "العامة", date: "2026-06-23T09:00:00" },
@@ -103,6 +113,7 @@
             exams.forEach(exam => {
                 const formattedDate = new Date(exam.date).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
                 const row = document.createElement('tr');
+                row.id = `row-${exam.id}`; // إضافة ID للصف للتحكم في لونه لاحقاً
                 row.innerHTML = `
                     <td>
                         <strong>${exam.name}</strong>
@@ -122,18 +133,22 @@
                 const examDate = new Date(exam.date).getTime();
                 const distance = examDate - now;
                 const element = document.getElementById(`count-${exam.id}`);
+                const rowElement = document.getElementById(`row-${exam.id}`);
 
                 if (distance < 0) {
-                    element.innerHTML = "<span class='finished'>انتهى أو بدأ الامتحان</span>";
+                    element.innerHTML = "<span class='finished'>انتهى الامتحان</span>";
+                    rowElement.classList.add('passed-row'); // تطبيق ستايل الشطب والرمادي الغامق
                     return;
                 }
+
+                // للتأكد من إزالة الستايل إذا تم التلاعب بالوقت مستقبلاً
+                rowElement.classList.remove('passed-row');
 
                 const days = Math.floor(distance / (1000 * 60 * 60 * 24));
                 const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
                 const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
                 const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-                // تنسيق الأرقام لتظهر بخانتين دائماً (مثل 05 بدلاً من 5)
                 const d = String(days).padStart(2, '0');
                 const h = String(hours).padStart(2, '0');
                 const m = String(minutes).padStart(2, '0');
@@ -143,10 +158,10 @@
             });
         }
 
-        // تشغيل العداد
+        // تشغيل النظام
         initTable();
         updateCountdowns();
-        setInterval(updateCountdowns, 1000);
+        setInterval(updateCountdowns, 1000); // تحديث حي كل ثانية
     </script>
 </body>
 </html>
